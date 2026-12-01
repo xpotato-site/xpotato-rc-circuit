@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>RC回路計算機</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <h1>RC回路計算機</h1>
+    <p>直列につないだ抵抗 R とコンデンサ C の、充放電と周波数応答を調べます。出力はコンデンサ両端の電圧です。</p>
+  </header>
+  <form id="settings" novalidate>
+    <h2>回路条件</h2>
+    <div class="fields">
+      <div><label for="r-value">抵抗 R</label><div class="pair"><input id="r-value" name="r-value" type="text" value="1" aria-describedby="limits"><label class="sr" for="r-unit">抵抗の単位</label><select id="r-unit" name="r-unit"><option>Ω</option><option selected>kΩ</option><option>MΩ</option></select></div></div>
+      <div><label for="c-value">静電容量 C</label><div class="pair"><input id="c-value" name="c-value" type="text" value="100" aria-describedby="limits"><label class="sr" for="c-unit">静電容量の単位</label><select id="c-unit" name="c-unit"><option>pF</option><option selected>nF</option><option>µF</option><option>mF</option><option>F</option></select></div></div>
+      <div><label for="v-initial">初期電圧 V₀（V）</label><input id="v-initial" name="v-initial" type="text" value="0" aria-describedby="limits"></div>
+      <div><label for="v-target">目標電圧 Vs（V）</label><input id="v-target" name="v-target" type="text" value="5" aria-describedby="limits"></div>
+    </div>
+    <p class="hint" id="limits">小数・指数表記に対応（例 2.2e3）。R は 1 mΩ〜1 TΩ、C は 1 fF〜1 kF、電圧は −1000〜1000 V。</p>
+    <div class="presets"><button type="button" id="charge">充電　0 → 5 V</button><button type="button" id="discharge">放電　5 → 0 V</button></div>
+  </form>
+  <p id="problem" role="status"></p>
+  <noscript>計算には JavaScript を有効にしてください。</noscript>
+  <section id="results" aria-label="計算結果" hidden>
+    <dl class="summary">
+      <div><dt>時定数 τ</dt><dd id="tau"></dd></div>
+      <div><dt>遮断周波数 fc</dt><dd id="cutoff"></dd></div>
+    </dl>
+    <div class="plots">
+      <section class="panel">
+        <h2>ステップ応答</h2>
+        <p class="formula">Vc(t) = Vs + (V₀ − Vs) e<sup>−t/τ</sup></p>
+        <figure>
+          <figcaption>コンデンサ電圧 Vc</figcaption>
+          <svg viewBox="0 0 340 164" role="img" aria-labelledby="time-title time-desc"><title id="time-title">時間とコンデンサ電圧</title><desc id="time-desc"></desc><g id="time-grid"></g><path id="time-curve" class="curve"/><line id="cursor" class="cursor"/><circle id="time-point" r="3.7"/></svg>
+          <div class="axis-caption">時間 t / τ</div>
+        </figure>
+        <dl class="readings"><div><dt>t = τ</dt><dd id="one-tau"></dd></div><div><dt>t = 5τ</dt><dd id="five-tau"></dd></div></dl>
+        <p id="progress"></p>
+        <div class="tracker"><label for="time-position">観測時刻</label><input type="range" id="time-position" name="time-position" min="0" max="5" step="0.01" value="1"><output for="time-position" id="tracked"></output></div>
+      </section>
+      <section class="panel">
+        <h2>周波数応答</h2>
+        <p class="formula">|H| = 1 / √(1 + (f / fc)²)</p>
+        <figure>
+          <figcaption>振幅利得（dB）</figcaption>
+          <svg viewBox="0 0 340 164" role="img" aria-labelledby="gain-title gain-desc"><title id="gain-title">コンデンサ出力のローパス特性</title><desc id="gain-desc"></desc><g id="gain-grid"></g><path id="gain-curve" class="curve"/><circle id="gain-point" r="3.7"/></svg>
+          <div class="axis-caption">周波数 f / fc（対数目盛）</div>
+        </figure>
+        <dl class="readings"><div><dt>表示範囲</dt><dd id="band"></dd></div><div><dt>fc の利得</dt><dd id="corner"></dd></div></dl>
+        <p>fc では出力振幅が入力の 1/√2 倍（約 70.71%）になります。約 −3 dB は正弦波の振幅比を表します。</p>
+      </section>
+    </div>
+  </section>
+  <footer>理想電圧源・無負荷の直列 RC 回路を仮定します。ESR（等価直列抵抗）と浮遊容量は考慮しません。τ = RC、fc = 1 / (2πτ) です。</footer>
+</main>
+</body>
+</html>
